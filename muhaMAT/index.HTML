@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>muhaMAT.com</title>
+    <style>
+        body { background: #0f172a; color: white; font-family: sans-serif; text-align: center; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { background: #1e293b; padding: 30px; border-radius: 20px; width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 2px solid #3b82f6; }
+        .btn { display: block; width: 100%; padding: 15px; margin: 10px 0; background: #3b82f6; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: bold; }
+        video { width: 100%; border-radius: 12px; display: none; margin-top: 15px; background: #000; }
+        h1 { color: #60a5fa; margin: 0 0 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>muhaMAT.com</h1>
+        <div id="game-area">
+            <h2 id="question">Soru Yükleniyor...</h2>
+            <div id="options"></div>
+        </div>
+        <video id="player" autoplay playsinline></video>
+    </div>
+
+    <script>
+        const questions = [
+            {q: "2 x 8 = ?", o: ["14","16","18"], a: "16"},
+            {q: "7 x 9 = ?", o: ["56","63","72"], a: "63"},
+            {q: "12 x 4 = ?", o: ["44","48","52"], a: "48"},
+            {q: "100 - 37 = ?", o: ["63","53","73"], a: "63"},
+            {q: "45 / 5 = ?", o: ["8","9","10"], a: "9"},
+            {q: "3 x 15 = ?", o: ["40","45","50"], a: "45"},
+            {q: "8 x 6 = ?", o: ["42","48","54"], a: "48"},
+            {q: "120 / 4 = ?", o: ["25","30","35"], a: "30"},
+            {q: "9 x 4 = ?", o: ["32","36","40"], a: "36"},
+            {q: "50 + 75 = ?", o: ["115","125","135"], a: "125"}
+        ];
+
+        let cur = 0;
+        let score = 0;
+        const player = document.getElementById('player');
+        const gameArea = document.getElementById('game-area');
+        const qText = document.getElementById('question');
+        const optArea = document.getElementById('options');
+
+        function showQ() {
+            // Ekranları temizle ve soruyu göster
+            gameArea.style.display = "block";
+            player.style.display = "none";
+            
+            let s = questions[cur];
+            qText.innerText = (cur + 1) + ". " + s.q;
+            
+            optArea.innerHTML = ""; // Önceki şıkları sil
+            s.o.forEach(choice => {
+                let b = document.createElement('button');
+                b.innerText = choice;
+                b.className = "btn";
+                b.onclick = () => check(choice);
+                optArea.appendChild(b);
+            });
+        }
+
+        function check(choice) {
+            const isCorrect = (choice === questions[cur].a);
+            if(isCorrect) score++;
+
+            gameArea.style.display = "none";
+            player.style.display = "block";
+            
+            // Senin dosya isimlerin
+            player.src = isCorrect ? "doğru.mp4.mp4" : "yanlış.mp4.mp4";
+            player.load();
+
+            player.onended = () => {
+                cur++;
+                if (cur < questions.length) { 
+                    showQ(); 
+                } else { 
+                    finish(); 
+                }
+            };
+
+            player.onerror = () => {
+                cur++;
+                if (cur < questions.length) { showQ(); } else { finish(); }
+            };
+        }
+
+        function finish() {
+            gameArea.style.display = "none";
+            player.style.display = "block";
+            // Final videoları
+            player.src = (score >= 6) ? "final_iyi.mp4.mp4" : "final_kötü.mp4.mp4";
+            player.onended = () => {
+                alert("Oyun Bitti! Skorun: " + score + "/10");
+                location.reload();
+            };
+        }
+
+        // Oyunu başlat
+        showQ();
+    </script>
+</body>
+</html>
